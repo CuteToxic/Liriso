@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una flor para ti</title>
+    <style>
+        :root {
+            --accent: #f7a8c2;
+            --accent-soft: rgba(247, 168, 194, 0.28);
+            --accent-glow: rgba(247, 168, 194, 0.58);
+            --petal: #f5a1bd;
+            --petal-deep: #cf638e;
+            --stem: #294c36;
+            --background: #08050a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff8fb;
+            background: var(--background);
+            font-family: Georgia, 'Times New Roman', serif;
+            transition: background 1.2s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 50% 48%, var(--accent-soft) 0%, transparent 37%),
+                radial-gradient(ellipse at 50% 100%, rgba(20, 44, 30, 0.3), transparent 55%),
+                radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
+            z-index: 0;
+            transition: background 1.2s ease;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+            mix-blend-mode: screen;
+            z-index: 30;
+        }
+
+        #start-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            background: radial-gradient(ellipse at center, #1a0f19 0%, #050407 68%);
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+        }
+
+        .eyebrow {
+            margin-bottom: 18px;
+            color: var(--accent);
+            font-size: 0.72rem;
+            letter-spacing: 0.42em;
+            text-transform: uppercase;
+            opacity: 0.82;
+        }
+
+        .cinematic-text {
+            max-width: 760px;
+            color: #fff9fc;
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            line-height: 1.05;
+            text-shadow: 0 0 22px var(--accent-glow), 0 0 70px var(--accent-soft);
+        }
+
+        .intro-copy {
+            max-width: 430px;
+            margin: 24px 0 28px;
+            color: rgba(255, 248, 251, 0.66);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        #start-btn {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            color: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.035);
+            font: inherit;
+            cursor: pointer;
+            transition: 0.35s ease;
+        }
+
+        #start-btn {
+            padding: 15px 52px;
+            border-color: var(--accent);
+            color: var(--accent);
+            font-size: 1rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            box-shadow: 0 0 22px var(--accent-soft);
+        }
+
+        #start-btn:hover {
+            color: #160b12;
+            background: var(--accent);
+            box-shadow: 0 0 38px var(--accent-glow);
+            transform: scale(1.04);
+        }
+
+        #particles-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            filter: blur(1px);
+            box-shadow: 0 0 10px var(--accent), 0 0 22px #fff;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate3d(0, 110vh, 0); }
+            50% { transform: translate3d(22px, 50vh, 0); }
+            100% { transform: translate3d(-20px, -10vh, 0); }
+        }
+
+        @keyframes pulseParticle {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.82; }
+        }
+
+        #bouquet-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            max-width: 620px;
+        }
+
+        svg { width: 100%; height: 100%; overflow: visible; }
+
+        .flower-group { transform-origin: 250px 800px; }
+
+        @keyframes sway {
+            0% { transform: rotate(-2deg); }
+            100% { transform: rotate(2deg); }
+        }
+
+        .stem {
+            fill: none;
+            stroke: var(--stem);
+            stroke-width: 7;
+            stroke-linecap: round;
+            stroke-dasharray: 2000;
+            stroke-dashoffset: 2000;
+            filter: drop-shadow(0 0 8px rgba(39, 91, 54, 0.7));
+        }
+
+        @keyframes drawStem { to { stroke-dashoffset: 0; } }
+
+        .petal {
+            fill: var(--petal);
+            stroke: var(--petal-deep);
+            stroke-width: 1.2;
+            transform-origin: 0 0;
+            transform: scale(0);
+            opacity: 0;
+            filter: drop-shadow(0 0 8px var(--accent-glow));
+        }
+
+        .petal:nth-child(even) { fill: var(--petal-deep); opacity: 0; }
+
+        @keyframes bloomPetal {
+            0% { transform: scale(0) rotate(-8deg); opacity: 0; }
+            70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .flower-center {
+            fill: #f7d58d;
+            stroke: #7e4a35;
+            stroke-width: 2;
+            transform-origin: center;
+            transform: scale(0);
+            opacity: 0;
+            filter: drop-shadow(0 0 8px rgba(247, 213, 141, 0.75));
+        }
+
+        .rose-core { fill: #8e3157; }
+        .stamen { stroke: #f8db9d; stroke-width: 2; stroke-linecap: round; opacity: 0; }
+
+        @keyframes bloomCenter {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 520px) {
+            .cinematic-text { font-size: 2.3rem; }
+            .intro-copy { font-size: 0.92rem; }
+            #bouquet-container { max-width: 520px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen">
+        <div class="eyebrow">Un instante de calma para ti</div>
+        <h1 class="cinematic-text">Para ti, con paz</h1>
+        <p class="intro-copy">Quisiera verte y regalarte la paz y la tranquilidad que mereces, aunque sea por un instante.</p>
+        <button id="start-btn">Recibir tu ramo</button>
+    </div>
+
+    <div id="particles-container"></div>
+    <div id="bouquet-container">
+        <svg id="bouquet" viewBox="0 0 500 800" preserveAspectRatio="xMidYMax meet" aria-label="Ramo animado"></svg>
+    </div>
+
+    <script>
+        let bouquetStarted = false;
+
+        const flowersData = [
+            { cx: 250, cy: 210, cpX: 250, cpY: 550, scale: 1.1, delay: 0.5, swayDur: 5.5 },
+            { cx: 110, cy: 350, cpX: 180, cpY: 600, scale: 0.9, delay: 1.2, swayDur: 6.0 },
+            { cx: 390, cy: 350, cpX: 320, cpY: 600, scale: 0.9, delay: 1.6, swayDur: 5.8 },
+            { cx: 60, cy: 520, cpX: 150, cpY: 700, scale: 0.75, delay: 2.3, swayDur: 4.5 },
+            { cx: 440, cy: 520, cpX: 350, cpY: 700, scale: 0.75, delay: 2.7, swayDur: 4.8 },
+            { cx: 250, cy: 450, cpX: 250, cpY: 680, scale: 1.0, delay: 3.2, swayDur: 6.2 }
+        ];
+
+        function setPalette() {
+            const palette = {
+                accent: '#f2a8c7',
+                soft: 'rgba(242, 168, 199, 0.28)',
+                glow: 'rgba(242, 168, 199, 0.58)',
+                petal: '#f5aecb',
+                deep: '#cc6c98',
+                stem: '#294c36',
+                background: '#08050a'
+            };
+            const root = document.documentElement;
+            root.style.setProperty('--accent', palette.accent);
+            root.style.setProperty('--accent-soft', palette.soft);
+            root.style.setProperty('--accent-glow', palette.glow);
+            root.style.setProperty('--petal', palette.petal);
+            root.style.setProperty('--petal-deep', palette.deep);
+            root.style.setProperty('--stem', palette.stem);
+            root.style.setProperty('--background', palette.background);
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            for (let i = 0; i < 55; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                const size = Math.random() * 3 + 1.5;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.backgroundColor = i % 3 === 0 ? '#fff7e8' : 'var(--accent)';
+                const floatDuration = Math.random() * 15 + 10;
+                const pulseDuration = Math.random() * 3 + 2;
+                const delay = Math.random() * 7;
+                particle.style.animation = `floatUp ${floatDuration}s ease-in infinite, pulseParticle ${pulseDuration}s ease-in-out infinite alternate`;
+                particle.style.animationDelay = `${delay}s, ${delay}s`;
+                container.appendChild(particle);
+            }
+        }
+
+        function svgElement(name, attrs = {}) {
+            const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+            Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+            return element;
+        }
+
+        function addPetal(parent, shape, angle, delay, className = 'petal') {
+            const rotater = svgElement('g', { transform: `rotate(${angle})` });
+            const petal = svgElement('path', { d: shape });
+            petal.classList.add(className);
+            petal.style.animation = 'bloomPetal 1.5s ease-out forwards';
+            petal.style.animationDelay = `${delay}s`;
+            rotater.appendChild(petal);
+            parent.appendChild(rotater);
+        }
+
+        function addStamens(parent, delay, count = 6) {
+            for (let i = 0; i < count; i++) {
+                const angle = (360 / count) * i;
+                const line = svgElement('line', { x1: 0, y1: -8, x2: 0, y2: -31, transform: `rotate(${angle})` });
+                line.classList.add('stamen');
+                line.style.animation = 'bloomCenter 0.8s ease-out forwards';
+                line.style.animationDelay = `${delay}s`;
+                parent.appendChild(line);
+            }
+        }
+
+        function drawLily(head, delay) {
+            const shape = 'M 0,0 C -22,-28 -31,-72 0,-106 C 31,-72 22,-28 0,0';
+            for (let i = 0; i < 6; i++) addPetal(head, shape, i * 60, delay + i * 0.07);
+            addStamens(head, delay + 1.2, 6);
+            const center = svgElement('circle', { cx: 0, cy: 0, r: 10 });
+            center.classList.add('flower-center');
+            center.style.animation = 'bloomCenter 1s ease-out forwards';
+            center.style.animationDelay = `${delay + 1.35}s`;
+            head.appendChild(center);
+        }
+
+        function drawBouquet() {
+            const svg = document.getElementById('bouquet');
+            svg.replaceChildren();
+            const baseX = 250;
+            const baseY = 800;
+
+            flowersData.forEach((flower) => {
+                const group = svgElement('g');
+                group.classList.add('flower-group');
+                group.style.animation = `sway ${flower.swayDur}s ease-in-out infinite alternate`;
+                group.style.animationDelay = `${Math.random() * 2}s`;
+
+                const stem = svgElement('path', { d: `M ${baseX} ${baseY} Q ${flower.cpX} ${flower.cpY} ${flower.cx} ${flower.cy}` });
+                stem.classList.add('stem');
+                stem.style.animation = 'drawStem 3.5s ease-in-out forwards';
+                stem.style.animationDelay = `${flower.delay}s`;
+                group.appendChild(stem);
+
+                const head = svgElement('g', { transform: `translate(${flower.cx}, ${flower.cy}) scale(${flower.scale})` });
+                const bloomDelay = flower.delay + 3;
+                drawLily(head, bloomDelay);
+                group.appendChild(head);
+                svg.appendChild(group);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setPalette();
+            createParticles();
+
+            document.getElementById('start-btn').addEventListener('click', () => {
+                if (bouquetStarted) return;
+                bouquetStarted = true;
+                const startScreen = document.getElementById('start-screen');
+                startScreen.style.opacity = '0';
+                startScreen.style.visibility = 'hidden';
+                setTimeout(() => {
+                    startScreen.style.display = 'none';
+                    drawBouquet();
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
